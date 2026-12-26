@@ -11,6 +11,7 @@ import VerifyOtp from './components/verifyotp/VerifyOtp';
 import Attendance from './pages/Attendance';
 import Class from './pages/Class';
 import Home from './pages/Home';
+import MyAttendance from './pages/MyAttendance';
 import Profile from './pages/Profile';
 import TotalStudent from './pages/TotalStudent';
 import TotalTeacher from './pages/TotalTeacher';
@@ -28,6 +29,9 @@ function App() {
           <Route element={<RequireAuth roles={["admin", "teacher"]} />}>
             <Route path='total-students' element={<TotalStudent />} />
             <Route path='attendance' element={<Attendance />} />
+          </Route>
+          <Route element={<RequireAuth roles={["student"]} />}>
+            <Route path='my-attendance' element={<MyAttendance />} />
           </Route>
           <Route element={<RequireAuth roles={["admin"]} />}>
             <Route path='total-teachers' element={<TotalTeacher />} />

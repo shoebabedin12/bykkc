@@ -12,6 +12,7 @@ const links = [
   { to: "/total-students", label: "Students", roles: ["admin", "teacher"] },
   { to: "/total-teachers", label: "Teachers", roles: ["admin"] },
   { to: "/attendance", label: "Attendance", roles: ["admin", "teacher"] },
+  { to: "/my-attendance", label: "Attendance", roles: ["student"] },
 ];
 
 const Navbar = () => {
