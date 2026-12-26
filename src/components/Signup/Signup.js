@@ -1,315 +1,122 @@
 import axios from "axios";
 import { useFormik } from "formik";
-import React, { useState } from "react";
-import { MdOutlinePayment } from "react-icons/md";
-import { useNavigate } from "react-router-dom";
+import React from "react";
+import { HiOutlineCamera } from "react-icons/hi";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { signup } from "../../validation";
+import AuthLayout from "../common/AuthLayout";
+import Field from "../common/Field";
+
+// the backend accepts 10 MB, and encoding a photo for upload adds about a third
+const MAX_PHOTO_MB = 7;
 
 const Signup = () => {
   const navigate = useNavigate();
-  const [preview, setPreview] = useState("");
-
   const apiKey = process.env.REACT_APP_API_KEY;
 
-  const initialValues = {
-    fullName: "",
-    email: "",
-    password: "",
-    image: "",
-    paymentID: ""
-  };
-  const registration = async () => {
+  const registration = async (values) => {
     try {
-      let { data } = await axios.post(`${apiKey}/auth/registration`, {
-        fullName: formik.values.fullName,
-        email: formik.values.email,
-        password: formik.values.password,
-        image: formik.values.image,
-        paymentID: formik.values.paymentID
-      });
-      console.log(data);
-      toast(data.error);
+      const { data } = await axios.post(`${apiKey}/auth/registration`, values);
+
       if (data.success) {
-        toast(data.message);
-        navigate("/verify");
+        toast.success(data.message);
         localStorage.setItem("User Email", JSON.stringify(data.email));
+        navigate("/verify");
+      } else {
+        toast.error(data.error);
       }
     } catch (error) {
-      console.log(error.message);
+      toast.error("Could not sign up. Check your connection and try again.");
     }
   };
 
   const formik = useFormik({
-    initialValues: initialValues,
+    initialValues: { fullName: "", email: "", password: "", image: "", paymentID: "" },
     validationSchema: signup,
-    onSubmit: async () => {
-      await registration();
-    }
+    onSubmit: registration,
   });
+
+  const handlePhoto = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+      toast.error(`Please choose a photo smaller than ${MAX_PHOTO_MB} MB`);
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => formik.setFieldValue("image", reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const { image } = formik.values;
+  const imageError = formik.touched.image && formik.errors.image;
+
   return (
-    <>
-      <div className="h-screen md:flex">
-        <div className="relative overflow-hidden md:flex w-1/2 bg-gradient-to-tr from-blue-800 to-purple-700 i justify-around items-center hidden">
-          <div>
-            <h1 className="text-white font-bold text-4xl font-sans">
-              Bangladesh Young King Karate Center(BYKKC)
-            </h1>
-          </div>
-          <div className="absolute -bottom-32 -left-40 w-80 h-80 border-4 rounded-full border-opacity-30 border-t-8"></div>
-          <div className="absolute -bottom-40 -left-20 w-80 h-80 border-4 rounded-full border-opacity-30 border-t-8"></div>
-          <div className="absolute -top-40 -right-0 w-80 h-80 border-4 rounded-full border-opacity-30 border-t-8"></div>
-          <div className="absolute -top-20 -right-20 w-80 h-80 border-4 rounded-full border-opacity-30 border-t-8"></div>
-        </div>
-        <div className="flex md:w-1/2 justify-center py-10 items-center bg-white">
-          <form
-            className="bg-white"
-            onSubmit={formik.handleSubmit}
-            encType="multipart/form-data"
-          >
-            <h1 className="text-gray-800 font-bold text-2xl mb-1">
-              Hello Again!
-            </h1>
-            <p className="text-sm font-normal text-gray-600 mb-7">
-              Welcome Back
-            </p>
+    <AuthLayout title="Sign up" description="We will email you a code to verify your account.">
+      <form onSubmit={formik.handleSubmit} noValidate className="space-y-5">
+        <Field formik={formik} name="fullName" label="Full name" type="text" autoComplete="name" />
+        <Field formik={formik} name="email" label="Email" type="email" autoComplete="email" />
+        <Field
+          formik={formik}
+          name="password"
+          label="Password"
+          type="password"
+          autoComplete="new-password"
+          hint="At least 8 characters"
+        />
 
-            <div className="flex items-center border-2 py-2 px-3 rounded-2xl">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 text-gray-400"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <input
-                className="pl-2 outline-none border-none w-full"
-                type="text"
-                placeholder="Full name"
-                name="fullName"
-                value={formik.values.fullName}
-                onChange={formik.handleChange}
-              />
-            </div>
-            {formik.touched.fullName && formik.errors.fullName ? (
-              <p className="text-sm font-normal text-gray-600">
-                {formik.errors.fullName}
-              </p>
-            ) : null}
-            <div className="flex items-center border-2 py-2 px-3 rounded-2xl mt-4">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 text-gray-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"
-                />
-              </svg>
-              <input
-                className="pl-2 outline-none border-none w-full"
-                type="email"
-                placeholder="Email Address"
-                name="email"
-                value={formik.values.email}
-                onChange={formik.handleChange}
-              />
-            </div>
-            {formik.touched.email && formik.errors.email ? (
-              <p className="text-sm font-normal text-gray-600">
-                {formik.errors.email}
-              </p>
-            ) : null}
-            <div className="flex items-center border-2 py-2 px-3 rounded-2xl mt-4">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-5 w-5 text-gray-400"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              <input
-                className="pl-2 outline-none border-none w-full"
-                type="password"
-                placeholder="Password"
-                name="password"
-                value={formik.values.password}
-                onChange={formik.handleChange}
-              />
-            </div>
-            {formik.touched.password && formik.errors.password ? (
-              <p className="text-sm font-normal text-gray-600">
-                {formik.errors.password}
-              </p>
-            ) : null}
-            {/* <div className="flex items-center border-2 py-2 px-3 rounded-2xl mt-4">
-              <FaUserCheck  className="h-5 w-5 text-gray-400" />
-              <select
-                className="pl-2 outline-none border-none w-full"
-                name="role"
-                defaultValue={"teacher"} // Set the initial selected option
-                onChange={formik.handleChange}
-              >
-                <option className="text-black" value="">
-                  Select your role
-                </option>
-                <option className="text-black" value="teacher">
-                  Teacher
-                </option>
-                <option className="text-black" value="student" >
-                  Student
-                </option>
-              </select>
-            </div>
-            {formik.touched.role && formik.errors.role ? (
-              <p className="text-sm font-normal text-gray-600">
-                {formik.errors.role}
-              </p>
-            ) : null} */}
-            {/* <div className="flex items-center border-2 py-2 px-3 rounded-2xl mt-4">
-              <RiUploadCloud2Fill className="h-5 w-5 text-gray-400" />
-              <input
-                className="pl-2 outline-none border-none "
-                type="file"
-                placeholder="User"
-                name="image"
-                accept="image/*"
-                // value={formik.values.image}
-                // onChange={formik.handleChange}
-                onChange={(e) => {
-                  let file = e.target.files[0];
-                  let reader = new FileReader();
-                  reader.onloadend = () => {
-                    if (reader.readyState === 2) {
-                      formik.setFieldValue("image", reader.result);
-                      setPreview(reader.result);
-                    }
-                  };
-                  reader.readAsDataURL(file);
-                }}
-              />
-            </div>
-            {preview && (
-              <div className="flex items-center border-2 py-2 px-3 rounded-2xl mt-4">
-                <img
-                  src={preview}
-                  alt=""
-                  className="max-w-[150px] object-cover"
-                />
-              </div>
-            )} */}
-
-            <div className="flex items-center space-x-6 border-2 py-2 px-3 rounded-2xl mt-4">
-              <div className="shrink-0">
-                {preview ? (
-                  <img
-                    className="h-16 w-16 object-cover rounded-full"
-                    src={preview}
-                    alt="Current profile photo"
-                  />
-                ) : (
-                  <img
-                    className="h-16 w-16 object-cover rounded-full bg-white"
-                    src={require("./../../assets/images/file-upload-image.jpg")}
-                    alt="Current profile photo"
-                  />
-                )}
-              </div>
-              <label className="block">
-                <span className="sr-only">Choose profile photo</span>
-                <input
-                  type="file"
-                  placeholder="User"
-                  name="image"
-                  accept="image/*"
-                  className="block w-full text-sm text-slate-500
-      file:mr-4 file:py-2 file:px-4
-      file:rounded-full file:border-0
-      file:text-sm file:font-semibold
-      file:bg-violet-50 file:text-violet-700
-      hover:file:bg-violet-100
-    "
-                  onChange={(e) => {
-                    let file = e.target.files[0];
-                    let reader = new FileReader();
-                    reader.onloadend = () => {
-                      if (reader.readyState === 2) {
-                        formik.setFieldValue("image", reader.result);
-                        setPreview(reader.result);
-                      }
-                    };
-                    reader.readAsDataURL(file);
-                  }}
-                />
-              </label>
-            </div>
-            {formik.touched.image && formik.errors.image ? (
-              <p className="text-sm font-normal text-gray-600">
-                {formik.errors.image}
-              </p>
-            ) : null}
-
-            <div className="flex items-center  flex-col border-2 py-2 px-3 rounded-2xl mt-4">
-              <div className="flex items-center w-full">
-                <MdOutlinePayment />
-                <input
-                  className="pl-2 outline-none border-none w-full"
-                  type="text"
-                  placeholder="Bkash Payment ID"
-                  name="paymentID"
-                  value={formik.values.paymentID}
-                  onChange={formik.handleChange}
-                />
-              </div>
-              <p>Note: Bkash Payment Number is 01686586914</p>
-            </div>
-            {formik.touched.paymentID && formik.errors.paymentID ? (
-              <p className="text-sm font-normal text-gray-600">
-                {formik.errors.paymentID}
-              </p>
-            ) : null}
-
-            {formik.isSubmitting ? (
-              <button type="button" className="flex items-center justify-center w-full bg-indigo-600 py-2 rounded-2xl text-white font-semibold mt-2" disabled>
-                <svg
-                  className="motion-reduce:hidden animate-spin ..."
-                  viewBox="0 0 24 24"
-                ></svg>
-                Processing...
-              </button>
+        <div>
+          <p className="mb-1.5 text-sm font-semibold">Profile photo</p>
+          <label className="flex cursor-pointer items-center gap-4 rounded-md border border-dashed border-[#8b8c93] p-3 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand hover:border-ink">
+            {image ? (
+              <img src={image} alt="Your selected profile" className="h-14 w-14 rounded-full object-cover" />
             ) : (
-              <button
-                type="submit"
-                className="block w-full bg-indigo-600 py-2 rounded-2xl text-white font-semibold mt-2"
-              >
-                Signup
-              </button>
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-mat">
+                <HiOutlineCamera className="h-6 w-6" aria-hidden="true" />
+              </span>
             )}
-            {/* <Link
-              to={"/"}
-              className="text-sm ml-2 hover:text-blue-500 cursor-pointer"
-            >
-              Forgot Password ?
-            </Link> */}
-          </form>
+            <span>
+              <span className="block font-semibold">{image ? "Change photo" : "Choose a photo"}</span>
+              <span className="block text-sm text-ink-soft">Up to {MAX_PHOTO_MB} MB</span>
+            </span>
+            <input
+              type="file"
+              name="image"
+              accept="image/*"
+              className="sr-only"
+              onChange={handlePhoto}
+              aria-describedby={imageError ? "image-error" : undefined}
+            />
+          </label>
+          {imageError && (
+            <p id="image-error" className="mt-1.5 text-sm font-medium text-brand">
+              {imageError}
+            </p>
+          )}
         </div>
-      </div>
-    </>
+
+        <Field
+          formik={formik}
+          name="paymentID"
+          label="bKash payment ID"
+          type="text"
+          autoComplete="off"
+          hint="Send your payment to bKash number 01686586914, then enter the payment ID here."
+        />
+
+        <button type="submit" className="btn-primary w-full" disabled={formik.isSubmitting}>
+          {formik.isSubmitting ? "Signing up..." : "Sign up"}
+        </button>
+      </form>
+      <p className="mt-6 text-ink-soft">
+        Already have an account?{" "}
+        <Link to="/login" className="font-semibold text-brand underline underline-offset-4">
+          Log in
+        </Link>
+      </p>
+    </AuthLayout>
   );
 };
 

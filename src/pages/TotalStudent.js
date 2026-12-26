@@ -1,183 +1,116 @@
 import React, { useState } from "react";
-import { AiOutlineUserDelete } from "react-icons/ai";
-import { FaUserEdit } from "react-icons/fa";
-import { IoIosSave } from "react-icons/io";
+import { HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
+import Avatar from "../components/common/Avatar";
+import PageHeader from "../components/common/PageHeader";
+import SampleNote from "../components/common/SampleNote";
+
+const students = [
+  {
+    id: 1,
+    name: "Alice Johnson",
+    gender: "Female",
+    email: "alice@example.com",
+    belt: 10,
+    admissionDate: "2023-01-01",
+    paymentID: "ALG1E9GL",
+    dob: "2000-01-15",
+  },
+  {
+    id: 2,
+    name: "Bob Smith",
+    gender: "Male",
+    email: "bob@example.com",
+    belt: 9,
+    admissionDate: "2023-02-01",
+    paymentID: "ALG1E9GL",
+    dob: "1999-05-20",
+  },
+];
+
+const columns = ["Student", "Gender", "Belt", "Admission date", "Date of birth", "bKash payment ID"];
 
 const TotalStudent = () => {
-  const [isEditing, setIsEditing] = useState(false);
-
-  const totalStudents = [
-    {
-      id: 1,
-      name: "Alice Johnson",
-      gender: "female",
-      profileImage: "https://example.com/student1.jpg",
-      email: "alice@example.com",
-      belt: 10,
-      admissionDate: "2023-01-01",
-      paymentID: "ALG1E9GL",
-      dob: "2000-01-15"
-    },
-    {
-      id: 2,
-      name: "Bob Smith",
-      gender: "male",
-      profileImage: "https://example.com/student2.jpg",
-      email: "bob@example.com",
-      belt: 9,
-      admissionDate: "2023-02-01",
-      paymentID: "ALG1E9GL",
-      dob: "1999-05-20"
-    }
-  ];
-
-  const [editingId, setEditingId] = useState(null);
-
-  const handleEditToggle = (id) => {
-    setEditingId(id === editingId ? null : id);
-  };
-
-  const handleSave = () => {
-    // Implement the logic to save the edited data
-    setEditingId(null);
-  };
-
-  const handleDelete = (id) => {
-    // Implement the logic to delete the row with the given id
-  };
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
+  const visible = students.filter(({ name, email }) =>
+    `${name} ${email}`.toLowerCase().includes(query)
+  );
 
   return (
-    <>
-      <div className="bg-gray-100 min-h-screen">
-        <main className="container mx-auto px-4 py-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">Total Students</h2>
-            <button className="text-xl font-normal text-gray-800 border py-3 px-2 rounded-md bg-white hover:shadow-md">
-              Add Student
-            </button>
+    <div className="flex-1 bg-mat">
+      <div className="container py-10">
+        <PageHeader title="Students" description={`${students.length} students`}>
+          <button type="button" className="btn-primary" disabled>
+            Add student
+          </button>
+        </PageHeader>
+        <SampleNote>
+          Adding, editing and deleting will work once this page is connected to the database.
+        </SampleNote>
+
+        <div className="panel">
+          <div className="border-b border-mat-line p-4">
+            <input
+              type="search"
+              className="input max-w-sm"
+              placeholder="Search by name or email"
+              aria-label="Search students by name or email"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <table className="relative w-full border">
-              <thead className="capitalize">
+          <div className="relative overflow-x-auto">
+            <table className="w-full">
+              <thead className="border-b border-mat-line">
                 <tr>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">ID</th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    Name
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    gender
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    Profile Image
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    belt
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    email
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    admission date
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    DOB
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    Bkash Payment ID
-                  </th>
-                  <th className="sticky top-0 px-6 py-3 text-white bg-black">
-                    action
+                  {columns.map((column) => (
+                    <th key={column} scope="col" className="th">
+                      {column}
+                    </th>
+                  ))}
+                  <th scope="col" className="th">
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
-              <tbody>
-                {totalStudents.map((student) => (
-                  <tr
-                    key={student.id}
-                    className="odd:bg-white even:bg-slate-50 text-center"
-                  >
-                    <td>{student.id}</td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.name}
+              <tbody className="divide-y divide-mat-line tabular-nums">
+                {visible.map((student) => (
+                  <tr key={student.id}>
+                    <td className="td">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={student.name} />
+                        <div>
+                          <p className="font-semibold">{student.name}</p>
+                          <p className="text-sm text-ink-soft">{student.email}</p>
+                        </div>
+                      </div>
                     </td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.gender}
-                    </td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.gender === "male" ? (
-                        student.imageUrl ? (
-                          <img
-                            className="h-10 w-10 rounded-full mx-auto"
-                            src={student.imageUrl}
-                            alt=""
-                          />
-                        ) : (
-                          <img
-                            className="h-10 w-10 rounded-full mx-auto"
-                            src={require("./../assets/images/male.png")}
-                            alt=""
-                          />
-                        )
-                      ) : student.imageUrl ? (
-                        <img
-                          className="h-10 w-10 rounded-full mx-auto"
-                          src={student.imageUrl}
-                          alt=""
-                        />
-                      ) : (
-                        <img
-                          className="h-10 w-10 rounded-full mx-auto"
-                          src={require("./../assets/images/female.png")}
-                          alt=""
-                        />
-                      )}
-                    </td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.belt}
-                    </td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.email}
-                    </td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.admissionDate}
-                    </td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.dob}
-                    </td>
-                    <td contentEditable={editingId === student.id}>
-                      {student.paymentID}
-                    </td>
-                    <td className="flex items-center justify-center">
-                      {editingId === student.id ? (
-                        <button
-                          className="border flex-1 py-3 bg-black text-white"
-                          onClick={handleSave}
-                        >
-                          <IoIosSave className="text-center mx-auto" />
+                    <td className="td">{student.gender}</td>
+                    <td className="td">{student.belt}</td>
+                    <td className="td">{student.admissionDate}</td>
+                    <td className="td">{student.dob}</td>
+                    <td className="td">{student.paymentID}</td>
+                    <td className="td">
+                      <div className="flex justify-end gap-2">
+                        <button type="button" className="btn-outline p-2" disabled aria-label={`Edit ${student.name}`}>
+                          <HiOutlinePencil className="h-5 w-5" />
                         </button>
-                      ) : (
-                        <button
-                          className="border flex-1 py-3 bg-black text-white"
-                          onClick={() => handleEditToggle(student.id)}
-                        >
-                          <FaUserEdit className="text-center mx-auto" />
+                        <button type="button" className="btn-outline p-2" disabled aria-label={`Delete ${student.name}`}>
+                          <HiOutlineTrash className="h-5 w-5" />
                         </button>
-                      )}
-                      <button
-                        className="border flex-1 p-3 bg-black text-white"
-                        onClick={() => handleDelete(student.id)}
-                      >
-                        <AiOutlineUserDelete className="text-center mx-auto" />
-                      </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </main>
+          {visible.length === 0 && (
+            <p className="p-8 text-center text-ink-soft">No students match “{search.trim()}”.</p>
+          )}
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 

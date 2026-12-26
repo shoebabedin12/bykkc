@@ -1,52 +1,49 @@
-import React from 'react';
+import React from "react";
+import PageHeader from "../components/common/PageHeader";
 
+const classes = [
+  {
+    title: "Beginner's Class",
+    days: "Every Monday and Wednesday",
+    time: "6:00 PM - 7:00 PM",
+    description:
+      "Suitable for beginners with no prior experience. Learn the basics of karate and foundational techniques.",
+  },
+  {
+    title: "Intermediate Class",
+    days: "Every Tuesday and Thursday",
+    time: "7:00 PM - 8:00 PM",
+    description:
+      "For students who have completed the beginner's class or have previous karate experience. Build upon your skills and learn more advanced techniques.",
+  },
+  {
+    title: "Advanced Class",
+    days: "Every Saturday",
+    time: "10:00 AM - 12:00 PM",
+    description:
+      "An intensive class for experienced karate practitioners. Focus on refining techniques, sparring, and advanced kata.",
+  },
+];
 
-
-    const classes = [
-      {
-        title: "Beginner's Class",
-        schedule: "Every Monday and Wednesday, 6:00 PM - 7:00 PM",
-        description: "Suitable for beginners with no prior experience. Learn the basics of karate and foundational techniques.",
-      },
-      {
-        title: "Intermediate Class",
-        schedule: "Every Tuesday and Thursday, 7:00 PM - 8:00 PM",
-        description: "For students who have completed the beginner's class or have previous karate experience. Build upon your skills and learn more advanced techniques.",
-      },
-      {
-        title: "Advanced Class",
-        schedule: "Every Saturday, 10:00 AM - 12:00 PM",
-        description: "An intensive class for experienced karate practitioners. Focus on refining techniques, sparring, and advanced kata.",
-      },
-    ];
-
-
-const Class = () => {
-    return (
-        <>
-           <div className="bg-gray-100 min-h-screen">
-      <header className="bg-white shadow">
-        <nav className="container mx-auto px-4 py-6">
-          <h1 className="text-3xl font-bold text-gray-800">Karate School</h1>
-        </nav>
-      </header>
-
-      <main className="container mx-auto px-4 py-6">
-        <h2 className="text-2xl font-bold text-gray-800 mb-4">Karate Classes</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {classes.map((cls, index) => (
-            <div key={index} className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-xl font-bold text-gray-800 mb-2">{cls.title}</h3>
-              <p className="text-gray-600">{cls.schedule}</p>
-              <p className="mt-4 text-gray-700">{cls.description}</p>
-            </div>
-          ))}
-        </div>
-      </main>
-
-    </div>
-        </>
-    );
-};
+const Class = () => (
+  <div className="container flex-1 py-10 md:py-16">
+    <PageHeader title="Karate classes" description="Pick the class that matches your experience." />
+    <ul className="border-t border-mat-line">
+      {classes.map(({ title, days, time, description }) => (
+        <li
+          key={title}
+          className="grid gap-3 border-b border-mat-line py-8 md:grid-cols-[2fr_3fr] md:gap-10"
+        >
+          <div>
+            <h2 className="text-2xl font-bold">{title}</h2>
+            <p className="mt-2 font-medium">{days}</p>
+            <p className="font-medium text-brand">{time}</p>
+          </div>
+          <p className="max-w-prose text-lg leading-relaxed text-ink-soft">{description}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
 export default Class;

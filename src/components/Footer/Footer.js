@@ -1,30 +1,22 @@
-import { Link } from "react-router-dom";
-
-const Footer = () => {
-  return (
-    <>
-      <div className="shadow-[0px_2px_22px_-10px_#000] w-full bg-white">
-        <div className="container">
-          <div className="flex items-center justify-center py-3">
-            <p className="text-black text-base text-center">
-              Website Developed by{" "}
-              <Link
-                target="_blank"
-                className="font-medium text-sky-800"
-                to={"https://shoebabedin-web-developer.vercel.app/"}
-              >
-                MD. Shoeb Abedin
-              </Link>{" "}
-              <span className="">
-                Bangladesh Young King Karate Center. All rights reserved.
-              </span>
-              &copy; {new Date().getFullYear()}
-            </p>
-          </div>
-        </div>
-      </div>
-    </>
-  );
-};
+const Footer = () => (
+  <footer className="border-t border-mat-line bg-white">
+    <div className="container flex flex-col gap-2 py-6 text-sm text-ink-soft md:flex-row md:justify-between">
+      <p>
+        &copy; {new Date().getFullYear()} Bangladesh Young King Karate Center. All rights reserved.
+      </p>
+      <p>
+        Website developed by{" "}
+        <a
+          href="https://shoebabedin.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-ink underline underline-offset-4 hover:text-brand"
+        >
+          MD. Shoeb Abedin
+        </a>
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

@@ -1,103 +1,75 @@
 import React, { useState } from "react";
+import Avatar from "../components/common/Avatar";
+import PageHeader from "../components/common/PageHeader";
+import SampleNote from "../components/common/SampleNote";
+
+const options = [
+  { status: "present", label: "Present", active: "border-[#17703a] bg-[#17703a] text-white" },
+  { status: "absent", label: "Absent", active: "border-brand bg-brand text-white" },
+];
 
 const Attendance = () => {
   const [students, setStudents] = useState([
     { id: 1, name: "John Doe", attendanceStatus: null },
     { id: 2, name: "Jane Smith", attendanceStatus: null },
-    { id: 3, name: "Michael Johnson", attendanceStatus: null }
+    { id: 3, name: "Michael Johnson", attendanceStatus: null },
   ]);
 
-  const [totalStudent, setTotalStudent] = useState(students.length);
-  const [totalPresent, setTotalPresent] = useState(0);
-  const [totalAbsent, setTotalAbsent] = useState(0);
+  const count = (status) => students.filter((s) => s.attendanceStatus === status).length;
+  const totals = [
+    ["Students", students.length],
+    ["Present", count("present")],
+    ["Absent", count("absent")],
+    ["Not marked", count(null)],
+  ];
 
-  const updateAttendance = (id, status) => {
-    const updatedStudents = students.map((student) =>
-      student.id === id ? { ...student, attendanceStatus: status } : student
-    );
-
-    setStudents(updatedStudents);
-
-    // Update totals
-    setTotalPresent(
-      updatedStudents.filter(
-        (student) => student.attendanceStatus === "present"
-      ).length
-    );
-    setTotalAbsent(
-      updatedStudents.filter((student) => student.attendanceStatus === "absent")
-        .length
-    );
-  };
+  const updateAttendance = (id, status) =>
+    setStudents(students.map((s) => (s.id === id ? { ...s, attendanceStatus: status } : s)));
 
   return (
-    <div className="bg-gray-100 min-h-screen">
-      <main className="container mx-auto px-4 py-6">
-        <div className="grid grid-cols-12 gap-4">
-          <div className="col-span-6">
-            <h2 className="text-2xl font-bold text-gray-800 mb-4">
-              Attendance
-            </h2>
-          </div>
-          <div className="col-span-6"></div>
-          <div className="col-span-12">
-            <table className="min-w-full bg-white border border-gray-300 text-center">
-              <thead>
-                <tr>
-                  <th className="py-2 px-4 border-b">Student Name</th>
-                  <th className="py-2 px-4 border-b">Attendance</th>
-                  <th className="py-2 px-4 border-b">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {students.map((student) => (
-                  <tr key={student.id}>
-                    <td className="py-2 px-4 border-b">{student.name}</td>
-                    <td className="py-2 px-4 border-b">
-                      <button
-                        className={`px-4 py-1 rounded-full bg-green-500 text-white`}
-                        onClick={() => updateAttendance(student.id, "present")}
-                      >
-                        Present
-                      </button>
-                      <button
-                        className={`px-4 py-1 rounded-full bg-red-500 text-white ml-2`}
-                        onClick={() => updateAttendance(student.id, "absent")}
-                      >
-                        Absent
-                      </button>
-                    </td>
-                    <td className="py-2 px-4 border-b ">
-                      {student.attendanceStatus && (
-                        <p
-                          className={`px-4 py-1 rounded-full border-b w-min mx-auto ${
-                            student.attendanceStatus === "present"
-                              ? "bg-green-500 text-white"
-                              : "bg-red-500 text-white"
-                          }`}
-                        >
-                          {student.attendanceStatus}
-                        </p>
-                      )}
-                    </td>
-                  </tr>
+    <div className="flex-1 bg-mat">
+      <div className="container py-10">
+        <PageHeader
+          title="Attendance"
+          description={new Date().toLocaleDateString("en-GB", { dateStyle: "full" })}
+        />
+        <SampleNote>Attendance marked here is not saved yet.</SampleNote>
+
+        <dl className="panel mb-6 grid grid-cols-2 sm:grid-cols-4">
+          {totals.map(([label, value]) => (
+            <div key={label} className="px-5 py-4">
+              <dt className="text-sm text-ink-soft">{label}</dt>
+              <dd className="text-2xl font-bold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <ul className="panel divide-y divide-mat-line">
+          {students.map(({ id, name, attendanceStatus }) => (
+            <li key={id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <Avatar name={name} />
+                <p className="font-semibold">{name}</p>
+              </div>
+              <div role="group" aria-label={`Attendance for ${name}`} className="flex gap-2">
+                {options.map(({ status, label, active }) => (
+                  <button
+                    key={status}
+                    type="button"
+                    aria-pressed={attendanceStatus === status}
+                    className={`btn border px-4 py-2 ${
+                      attendanceStatus === status ? active : "border-mat-line bg-white hover:border-ink"
+                    }`}
+                    onClick={() => updateAttendance(id, status)}
+                  >
+                    {label}
+                  </button>
                 ))}
-                <tr>
-                  <td className="py-2 px-4 border-b">
-                    Total Student: {totalStudent}
-                  </td>
-                  <td className="py-2 px-4 border-b">
-                    Total Present: {totalPresent}
-                  </td>
-                  <td className="py-2 px-4 border-b">
-                    Total Absent: {totalAbsent}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </main>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };

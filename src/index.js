@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { HelmetProvider } from "react-helmet-async";
 import { Provider } from "react-redux";
+import "@fontsource-variable/archivo/wdth.css";
 import App from "./App";
 import store from "./features/store/store";
 import "./index.css";

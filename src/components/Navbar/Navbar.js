@@ -1,268 +1,141 @@
 import { useState } from "react";
-import { AiOutlineLogout } from "react-icons/ai";
-import { CgUser } from "react-icons/cg";
-import { HiOutlineMenuAlt3 } from "react-icons/hi";
+import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { LoginUser } from "../../features/users/userSlice";
+import Avatar from "../common/Avatar";
+import Logo from "../common/Logo";
+
+const links = [
+  { to: "/", label: "Home" },
+  { to: "/class", label: "Classes" },
+  { to: "/total-students", label: "Students", roles: ["admin", "teacher"] },
+  { to: "/total-teachers", label: "Teachers", roles: ["admin"] },
+  { to: "/attendance", label: "Attendance", roles: ["admin", "teacher"] },
+];
 
 const Navbar = () => {
-  const router = useNavigate();
-  const [menu, setMenu] = useState(false);
-  // const user = localStorage.getItem("loggedUser")
-  // const newUSer = JSON.parse(user)
-  const users = useSelector((state) => state.login.userLogin);
-  // const [auth, setAuth] = useState(users);
+  const navigate = useNavigate();
   const dispatch = useDispatch();
-  // console.log(users.user);
+  const [menu, setMenu] = useState(false);
+  const user = useSelector((state) => state.login.userLogin)?.user;
 
-  const handleLogout = async () => {
-    try {
-      localStorage.removeItem("User");
-      window.location.reload(router("/login"));
-      // router("/login");
-    } catch (error) {
-      console.log(error);
-    }
+  const visibleLinks = links.filter(({ roles }) => !roles || roles.includes(user?.role));
+  const closeMenu = () => setMenu(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem("User");
+    dispatch(LoginUser(null));
+    closeMenu();
+    navigate("/login");
   };
 
-  const hendleMenu = () => {
-    setMenu(!menu);
-    console.log("click");
-  };
   return (
-    <>
-      <div className="navbar shadow-md sticky top-0 bg-white w-full z-10">
-        <div className="container mx-auto">
-          <div className="flex items-center justify-between py-2">
-            <div className="logo">
-              <Link to={"/"} className="font-bold text-xl text-black">
-                BYKKC
-              </Link>
-            </div>
+    <header className="sticky top-0 z-20 border-b border-mat-line bg-white">
+      <div className="container flex h-16 items-center justify-between gap-6">
+        <Logo onClick={closeMenu} />
 
-            {users !== null ? (
+        <nav aria-label="Main" className="hidden h-full lg:block">
+          <ul className="flex h-full items-center gap-8">
+            {visibleLinks.map(({ to, label }) => (
+              <li key={to} className="h-full">
+                <NavLink
+                  to={to}
+                  className={({ isActive }) =>
+                    `flex h-full items-center border-b-[3px] pt-[3px] font-medium transition-colors ${
+                      isActive ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="hidden items-center gap-3 lg:flex">
+          {user ? (
+            <>
+              <Link to="/profile" className="flex items-center gap-2.5 font-medium hover:text-brand">
+                <Avatar name={user.fullName} src={user.image} className="h-9 w-9 text-sm" />
+                <span className="max-w-[12rem] truncate">{user.fullName}</span>
+              </Link>
+              <button type="button" className="btn-outline px-4 py-2" onClick={handleLogout}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="px-3 py-2 font-semibold hover:text-brand">
+                Log in
+              </Link>
+              <Link to="/signup" className="btn-primary px-4 py-2">
+                Sign up
+              </Link>
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="-mr-2 p-2 lg:hidden"
+          onClick={() => setMenu(!menu)}
+          aria-expanded={menu}
+          aria-controls="mobile-menu"
+          aria-label={menu ? "Close menu" : "Open menu"}
+        >
+          {menu ? <HiOutlineX className="h-7 w-7" /> : <HiOutlineMenu className="h-7 w-7" />}
+        </button>
+      </div>
+
+      {menu && (
+        <nav
+          id="mobile-menu"
+          aria-label="Main"
+          className="absolute left-0 top-full h-[calc(100vh-4rem)] w-full overflow-y-auto bg-white lg:hidden"
+        >
+          <div className="container flex flex-col py-4">
+            {visibleLinks.map(({ to, label }) => (
+              <NavLink
+                key={to}
+                to={to}
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `border-b border-mat-line py-4 text-lg font-semibold ${isActive ? "text-brand" : ""}`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+            {user ? (
               <>
-                <div className="items-center gap-x-3 hidden lg:flex">
-                  <ul className="flex items-center justify-start lg:gap-4">
-                    <li>
-                      <NavLink
-                        to="/"
-                        className="text-black font-medium text-base hover:text-gray-500"
-                      >
-                        Home
-                      </NavLink>
-                    </li>
-                    <li>
-                      <NavLink
-                        to="/class"
-                        className="text-black font-medium text-base hover:text-gray-500"
-                      >
-                        Classes
-                      </NavLink>
-                    </li>
-                    {users.user.role === "admin" && (
-                      <>
-                        <li>
-                          <NavLink
-                            to="/total-students"
-                            className="text-black font-medium text-base hover:text-gray-500"
-                          >
-                            Total Student
-                          </NavLink>
-                        </li>
-                        <li>
-                          <NavLink
-                            to="/total-teachers"
-                            className="text-black font-medium text-base hover:text-gray-500"
-                          >
-                            Total Teacher
-                          </NavLink>
-                        </li>
-                      </>
-                    )}
-                    {users.user.role === "teacher" && (
-                      <li>
-                        <NavLink
-                          to="/total-students"
-                          className="text-black font-medium text-base hover:text-gray-500"
-                        >
-                          Total Student
-                        </NavLink>
-                      </li>
-                    )}
-                    <li>
-                      <NavLink
-                        to="/attendance"
-                        className="text-black font-medium text-base hover:text-gray-500"
-                      >
-                        Attendance
-                      </NavLink>
-                    </li>
-                  </ul>
-                </div>
-                <div className="flex items-center gap-x-3">
-                  <NavLink
-                    to="/profile"
-                    className="border py-1 px-2 rounded-md shadow-md flex items-center text-black hover:bg-gray-200"
-                  >
-                    {users.user.image ? (
-                      <img
-                        className="w-10 h-10 rounded-full object-cover mr-2"
-                        src={users.user.image}
-                        alt=""
-                      />
-                    ) : (
-                      <CgUser />
-                    )}
-                    <span>{users.user.fullName}</span>
-                  </NavLink>
-                  <button
-                    className="border py-2 px-2 rounded-md shadow-md text-black hidden lg:block hover:bg-gray-200"
-                    onClick={handleLogout}
-                  >
-                    <AiOutlineLogout className="w-5 h-full py-1.5" />
-                  </button>
-                  <div className="mob-menu">
-                    <button
-                      className="border py-2 px-2 rounded-md shadow-md text-black block lg:hidden hover:bg-gray-200"
-                      onClick={hendleMenu}
-                    >
-                      <HiOutlineMenuAlt3 className="w-5 h-full py-1.5"/>
-                    </button>
-                    {menu && (
-                      <div
-                        className={`absolute left-0 top-0 w-full h-screen bg-black z-10 ease-linear pt-5 delay-500 ${
-                          menu ? "top-0 " : "-top-full"
-                        }`}
-                      >
-                        <div className="container">
-                          <div className="flex items-center justify-between">
-                            <div className="logo">
-                              <Link
-                                to={"/"}
-                                className="font-bold text-xl text-white"
-                              >
-                                BYKKC
-                              </Link>
-                            </div>
-                            <button
-                              className="border py-2 px-2 rounded-md shadow-md text-white block lg:hidden"
-                              onClick={hendleMenu}
-                            >
-                              <HiOutlineMenuAlt3 />
-                            </button>
-                          </div>
-                          <ul
-                            className={`flex items-center flex-col justify-center gap-4 h-screen`}
-                          >
-                            <li>
-                              <NavLink
-                                to="/"
-                                className="text-white font-medium text-base hover:text-gray-300"
-                                onClick={() => setMenu(false)}
-                              >
-                                Home
-                              </NavLink>
-                            </li>
-                            <li>
-                              <NavLink
-                                to="/class"
-                                className="text-white font-medium text-base hover:text-gray-500"
-                                onClick={() => setMenu(false)}
-                              >
-                                Classes
-                              </NavLink>
-                            </li>
-                            {users.user.role === "admin" && (
-                              <>
-                                <li>
-                                  <NavLink
-                                    to="/total-students"
-                                    className="text-white font-medium text-base hover:text-gray-500"
-                                    onClick={() => setMenu(false)}
-                                  >
-                                    Total Student
-                                  </NavLink>
-                                </li>
-                                <li>
-                                  <NavLink
-                                    to="/total-teachers"
-                                    className="text-white font-medium text-base hover:text-gray-500"
-                                    onClick={() => setMenu(false)}
-                                  >
-                                    Total Teacher
-                                  </NavLink>
-                                </li>
-                                <li>
-                                  <NavLink
-                                    to="/attendance"
-                                    className="text-white font-medium text-base hover:text-gray-300"
-                                    onClick={() => setMenu(false)}
-                                  >
-                                    Attendance
-                                  </NavLink>
-                                </li>
-                              </>
-                            )}
-                            {users.user.role === "teacher" && (
-                              <>
-                                <li>
-                                  <NavLink
-                                    to="/total-students"
-                                    className="text-white font-medium text-base hover:text-gray-500"
-                                    onClick={() => setMenu(false)}
-                                  >
-                                    Total Student
-                                  </NavLink>
-                                </li>
-                                <li>
-                                  <NavLink
-                                    to="/attendance"
-                                    className="text-white font-medium text-base hover:text-gray-300"
-                                    onClick={() => setMenu(false)}
-                                  >
-                                    Attendance
-                                  </NavLink>
-                                </li>
-                              </>
-                            )}
-                            <li>
-                              <button
-                                className="text-white hover:text-gray-300"
-                                onClick={handleLogout}
-                              >
-                                LogOut
-                              </button>
-                            </li>
-                          </ul>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <Link
+                  to="/profile"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 border-b border-mat-line py-4 text-lg font-semibold"
+                >
+                  <Avatar name={user.fullName} src={user.image} className="h-9 w-9 text-sm" />
+                  <span className="truncate">{user.fullName}</span>
+                </Link>
+                <button type="button" className="btn-outline mt-6" onClick={handleLogout}>
+                  Log out
+                </button>
               </>
             ) : (
-              <>
-                <div className="flex items-center gap-x-3">
-                  <Link
-                    to={"login"}
-                    className="font-medium text-lg text-black hover:text-gray-500"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to={"signup"}
-                    className="font-medium text-lg text-black hover:text-gray-500"
-                  >
-                    Registration
-                  </Link>
-                </div>
-              </>
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <Link to="/login" onClick={closeMenu} className="btn-outline">
+                  Log in
+                </Link>
+                <Link to="/signup" onClick={closeMenu} className="btn-primary">
+                  Sign up
+                </Link>
+              </div>
             )}
           </div>
-        </div>
-      </div>
-    </>
+        </nav>
+      )}
+    </header>
   );
 };
 

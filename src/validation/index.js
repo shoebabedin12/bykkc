@@ -1,9 +1,9 @@
 import * as Yup from 'yup';
 
 export const signup = Yup.object({
-    fullName: Yup.string().min(3).required("Please enter your full name"),
+    fullName: Yup.string().min(3, "Name must be at least 3 characters").required("Please enter your full name"),
     email: Yup.string().email("Invalid email address").required("Please enter your Email"),
-    password: Yup.string().min(8).required("Please enter your Password"),
+    password: Yup.string().min(8, "Password must be at least 8 characters").required("Please enter your Password"),
     paymentID: Yup.string().required("Please enter your Payment ID"),
     image: Yup.string().required("Please upload your image")
 })
@@ -11,7 +11,7 @@ export const signup = Yup.object({
 
 export const login = Yup.object({
     email: Yup.string().email("Invalid email address").required("Please enter your Email"),
-    password: Yup.string().min(8).required("Please enter your Password")
+    password: Yup.string().min(8, "Password must be at least 8 characters").required("Please enter your Password")
 })
 
 

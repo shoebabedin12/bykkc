@@ -1,50 +1,45 @@
 import React from "react";
-import HoverEffectItem from "../common/HoverEffectItem";
+import image from "../../assets/images/branches.jpg";
 
-const Branches = () => {
-  const locations = [
-    "Narayanganj - Head Office",
-    "Chittagong",
-    "Rajshahi",
-    "Khulna",
-    "Sylhet",
-    "Barisal",
-    "Rangpur",
-    "Mymensingh",
-    "Cox's Bazar",
-    "Jessore",
-    "Comilla",
-    "Gazipur",
-    "Bogra",
-    "Tangail"
-  ];
+const headOffice = "Narayanganj";
+const branches = [
+  "Chittagong",
+  "Rajshahi",
+  "Khulna",
+  "Sylhet",
+  "Barisal",
+  "Rangpur",
+  "Mymensingh",
+  "Cox's Bazar",
+  "Jessore",
+  "Comilla",
+  "Gazipur",
+  "Bogra",
+  "Tangail",
+];
 
-  return (
-    <>
-      <section
-        id="branches"
-        className="branches-section text-center col-span-12 py-10 text-white"
-        
-      >
-        {/* <img src={require("./../../assets/images/branches.jpg")} className="w-full h-auto absolute top-0 left-0 -z-[1]" alt="" /> */}
-        <div className="container">
-          <div className="w-full  flex items-center justify-center flex-col border-red-900">
-            <h2 className="text-2xl font-bold">Branches</h2>
-            <p className="mt-4">
-              Our instructors are highly trained and dedicated to helping students
-              reach their full potential. They have years of experience and are
-              passionate about teaching martial arts.
-            </p>
-            <div className="mt-6 flex items-center justify-center flex-wrap gap-4">
-              {locations.map((location, index) => (
-                  <HoverEffectItem key={index} className="md:flex-[1_1_30%] flex-[1_1_100%]">{location}</HoverEffectItem>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-};
+const Branches = () => (
+  <section id="branches" className="relative overflow-hidden bg-black py-16 text-white md:py-24">
+    <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+    <div className="container relative grid gap-10 lg:grid-cols-[2fr_3fr] lg:gap-16">
+      <div>
+        <h2 className="heading">Branches across Bangladesh</h2>
+        <p className="mt-4 max-w-prose text-lg leading-relaxed text-[#dcdde0]">
+          Train with us in {branches.length + 1} locations. Our head office is in {headOffice}.
+        </p>
+      </div>
+      <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+        <li className="col-span-full border-b-[3px] border-brand pb-4 text-2xl font-bold">
+          {headOffice} <span className="ml-1 text-base font-medium text-[#dcdde0]">Head office</span>
+        </li>
+        {branches.map((branch) => (
+          <li key={branch} className="border-b border-white/25 py-4 text-lg font-medium">
+            {branch}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+);
 
 export default Branches;

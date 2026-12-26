@@ -1,31 +1,27 @@
 import React from "react";
 
-const Contact = () => {
-  return (
-    <>
-      <section
-        id="contact"
-        className="contact-section pb-16 md:py-16 text-center col-span-12"
-      >
-        <div className="container">
-          <div className="grid grid-cols-12 gap-4 items-center">
-            <div className="col-span-12 md:col-span-6">
-              <img src={require("./../../assets/images/contact.png")} alt="" />
-            </div>
-            <div className="col-span-12 md:col-span-6">
-              <h2 className="text-2xl font-bold">Contact Us</h2>
-              <p className="mt-4">
-                If you have any questions or would like to inquire about our
-                classes, feel free to contact us using the information below.
-              </p>
-              <p className="mt-4">Phone: (123) 456-7890</p>
-              <p>Email: info@karateschool.com</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-};
+const Contact = () => (
+  <section id="contact" className="bg-brand py-16 text-white">
+    <div className="container grid items-center gap-8 md:grid-cols-2">
+      <div>
+        <h2 className="heading">Contact us</h2>
+        <p className="mt-4 max-w-prose text-lg leading-relaxed">
+          If you have any questions or would like to inquire about our classes, call or email us.
+        </p>
+      </div>
+      <div className="flex flex-col gap-3 text-xl font-bold md:items-end md:text-2xl">
+        <a href="tel:+11234567890" className="underline-offset-4 hover:underline focus-visible:outline-white">
+          (123) 456-7890
+        </a>
+        <a
+          href="mailto:info@karateschool.com"
+          className="break-all underline-offset-4 hover:underline focus-visible:outline-white"
+        >
+          info@karateschool.com
+        </a>
+      </div>
+    </div>
+  </section>
+);
 
 export default Contact;
