@@ -18,3 +18,13 @@ export const login = Yup.object({
 export const emailVerify = Yup.object({
     randomOtp: Yup.string().required("Please enter your OTP Number")
 })
+
+export const memberSchema = (passwordRequired) => {
+    const password = Yup.string().min(8, "Password must be at least 8 characters")
+    return Yup.object({
+        fullName: Yup.string().trim().min(3, "Name must be at least 3 characters").required("Please enter the full name"),
+        email: Yup.string().trim().email("Invalid email address").required("Please enter the email"),
+        password: passwordRequired ? password.required("Please enter a password") : password,
+        belt: Yup.string().max(30, "Belt must be 30 characters or less")
+    })
+}
