@@ -39,3 +39,14 @@ export const resetPassword = Yup.object({
     code: Yup.string().trim().required("Please enter the code"),
     password: Yup.string().min(8, "Password must be at least 8 characters").required("Please enter a new password")
 })
+
+
+export const profileSchema = Yup.object({
+    fullName: Yup.string().trim().min(3, "Name must be at least 3 characters").required("Please enter your full name")
+})
+
+
+export const changePasswordSchema = Yup.object({
+    currentPassword: Yup.string().required("Please enter your current password"),
+    newPassword: Yup.string().min(8, "Password must be at least 8 characters").required("Please enter a new password")
+})

@@ -4,6 +4,8 @@ import { toast } from "react-toastify";
 import api, { errorMessage } from "../../helpers/api";
 import { memberSchema } from "../../validation";
 import Field from "../common/Field";
+import FormFooter from "../common/FormFooter";
+import GenderField from "../common/GenderField";
 import Modal from "../common/Modal";
 
 // Adds a member, or edits one when `member` is given.
@@ -29,7 +31,7 @@ const MemberForm = ({ kind, path, member, onClose, onSaved }) => {
         toast.success(member ? "Changes saved" : `${data.fullName} added`);
         onSaved(data);
       } catch (error) {
-        setStatus(errorMessage(error)); // a toast would be hidden behind the dialog
+        setStatus(errorMessage(error));
       }
     },
   });
@@ -48,17 +50,7 @@ const MemberForm = ({ kind, path, member, onClose, onSaved }) => {
             autoComplete="new-password"
             hint={member ? "Leave empty to keep the current one" : "At least 8 characters"}
           />
-          <div>
-            <label htmlFor="gender" className="mb-1.5 block text-sm font-semibold">
-              Gender
-            </label>
-            <select id="gender" className="input" {...formik.getFieldProps("gender")}>
-              <option value="">Not set</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
+          <GenderField formik={formik} />
           <Field formik={formik} name="belt" label="Belt" type="text" autoComplete="off" />
           <Field formik={formik} name="dob" label="Date of birth" type="date" />
           <Field
@@ -72,19 +64,11 @@ const MemberForm = ({ kind, path, member, onClose, onSaved }) => {
             <Field formik={formik} name="paymentID" label="bKash payment ID" type="text" autoComplete="off" />
           )}
         </div>
-        {formik.status && (
-          <p role="alert" className="mt-5 font-medium text-brand">
-            {formik.status}
-          </p>
-        )}
-        <div className="mt-7 flex justify-end gap-3">
-          <button type="button" className="btn-outline" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className="btn-primary" disabled={formik.isSubmitting}>
-            {formik.isSubmitting ? "Saving..." : member ? "Save changes" : `Add ${kind}`}
-          </button>
-        </div>
+        <FormFooter
+          formik={formik}
+          submitLabel={member ? "Save changes" : `Add ${kind}`}
+          onCancel={onClose}
+        />
       </form>
     </Modal>
   );
