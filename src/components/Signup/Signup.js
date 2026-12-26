@@ -9,7 +9,6 @@ import { signup } from "../../validation";
 const Signup = () => {
   const navigate = useNavigate();
   const [preview, setPreview] = useState("");
-  const [loading, setLoading] = useState(false);
 
   const apiKey = process.env.REACT_APP_API_KEY;
 
@@ -285,7 +284,7 @@ const Signup = () => {
               </p>
             ) : null}
 
-            {loading ? (
+            {formik.isSubmitting ? (
               <button type="button" className="flex items-center justify-center w-full bg-indigo-600 py-2 rounded-2xl text-white font-semibold mt-2" disabled>
                 <svg
                   className="motion-reduce:hidden animate-spin ..."
@@ -297,7 +296,6 @@ const Signup = () => {
               <button
                 type="submit"
                 className="block w-full bg-indigo-600 py-2 rounded-2xl text-white font-semibold mt-2"
-                onClick={() => setLoading(true)}
               >
                 Signup
               </button>
