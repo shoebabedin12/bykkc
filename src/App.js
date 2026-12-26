@@ -5,6 +5,7 @@ import Login from './components/Login/Login';
 import NoPage from './components/NoPage/NoPage';
 import Signup from './components/Signup/Signup';
 import RequireAuth from './components/common/RequireAuth';
+import ForgotPassword from './components/forgotpassword/ForgotPassword';
 import Layout from './components/layout/Layout';
 import VerifyOtp from './components/verifyotp/VerifyOtp';
 import Attendance from './pages/Attendance';
@@ -32,6 +33,7 @@ function App() {
             <Route path='total-teachers' element={<TotalTeacher />} />
           </Route>
           <Route path='login' element={<Login />} />
+          <Route path='forgot-password' element={<ForgotPassword />} />
           <Route path='signup' element={<Signup />} />
           <Route path='verify' element={<VerifyOtp />} />
           <Route path="*" element={<NoPage />} />

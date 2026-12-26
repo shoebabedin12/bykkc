@@ -1,8 +1,9 @@
 import axios from "axios";
 import { useFormik } from "formik";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import useCountdown from "../../helpers/useCountdown";
 import { emailVerify } from "../../validation";
 import AuthLayout from "../common/AuthLayout";
 import Field from "../common/Field";
@@ -13,14 +14,8 @@ const VerifyOtp = () => {
   // read once, because it is removed from storage after a successful check
   const [email] = useState(() => JSON.parse(localStorage.getItem("User Email")));
 
-  const [wait, setWait] = useState(0);
+  const [wait, setWait] = useCountdown();
   const [resending, setResending] = useState(false);
-
-  useEffect(() => {
-    if (wait === 0) return undefined;
-    const timer = setTimeout(() => setWait(wait - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [wait]);
 
   const resend = async () => {
     setResending(true);

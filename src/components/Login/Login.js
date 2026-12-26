@@ -69,7 +69,12 @@ const Login = () => {
           {formik.isSubmitting ? "Logging in..." : "Log in"}
         </button>
       </form>
-      <p className="mt-6 text-ink-soft">
+      <p className="mt-6">
+        <Link to="/forgot-password" className="font-semibold text-brand underline underline-offset-4">
+          Forgot password?
+        </Link>
+      </p>
+      <p className="mt-3 text-ink-soft">
         New to BYKKC?{" "}
         <Link to="/signup" className="font-semibold text-brand underline underline-offset-4">
           Sign up

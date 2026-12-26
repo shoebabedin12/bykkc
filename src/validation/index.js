@@ -28,3 +28,14 @@ export const memberSchema = (passwordRequired) => {
         belt: Yup.string().max(30, "Belt must be 30 characters or less")
     })
 }
+
+
+export const forgotPassword = Yup.object({
+    email: Yup.string().trim().email("Invalid email address").required("Please enter your Email")
+})
+
+
+export const resetPassword = Yup.object({
+    code: Yup.string().trim().required("Please enter the code"),
+    password: Yup.string().min(8, "Password must be at least 8 characters").required("Please enter a new password")
+})
