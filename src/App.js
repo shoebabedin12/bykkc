@@ -4,6 +4,7 @@ import './App.css';
 import Login from './components/Login/Login';
 import NoPage from './components/NoPage/NoPage';
 import Signup from './components/Signup/Signup';
+import RequireAuth from './components/common/RequireAuth';
 import Layout from './components/layout/Layout';
 import VerifyOtp from './components/verifyotp/VerifyOtp';
 import Attendance from './pages/Attendance';
@@ -19,11 +20,17 @@ function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
-          <Route path='profile' element={<Profile />} />
           <Route path='class' element={<Class />} />
-          <Route path='total-students' element={<TotalStudent />} />
-          <Route path='total-teachers' element={<TotalTeacher />} />
-          <Route path='attendance' element={<Attendance />} />
+          <Route element={<RequireAuth />}>
+            <Route path='profile' element={<Profile />} />
+          </Route>
+          <Route element={<RequireAuth roles={["admin", "teacher"]} />}>
+            <Route path='total-students' element={<TotalStudent />} />
+            <Route path='attendance' element={<Attendance />} />
+          </Route>
+          <Route element={<RequireAuth roles={["admin"]} />}>
+            <Route path='total-teachers' element={<TotalTeacher />} />
+          </Route>
           <Route path='login' element={<Login />} />
           <Route path='signup' element={<Signup />} />
           <Route path='verify' element={<VerifyOtp />} />

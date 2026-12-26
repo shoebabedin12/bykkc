@@ -1,15 +1,13 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
 import Avatar from "../components/common/Avatar";
 import PageHeader from "../components/common/PageHeader";
 
 const Profile = () => {
   const user = useSelector((state) => state.login.userLogin)?.user;
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  // logging out clears the user just before this page closes
+  if (!user) return null;
 
   const details = [
     ["Email", user.email],

@@ -4,12 +4,10 @@ import React from "react";
 import { HiOutlineCamera } from "react-icons/hi";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import resizePhoto from "../../helpers/resizePhoto";
 import { signup } from "../../validation";
 import AuthLayout from "../common/AuthLayout";
 import Field from "../common/Field";
-
-// the backend accepts 10 MB, and encoding a photo for upload adds about a third
-const MAX_PHOTO_MB = 7;
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -37,17 +35,16 @@ const Signup = () => {
     onSubmit: registration,
   });
 
-  const handlePhoto = (e) => {
+  const handlePhoto = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
-      toast.error(`Please choose a photo smaller than ${MAX_PHOTO_MB} MB`);
-      e.target.value = "";
-      return;
+    const input = e.target;
+    try {
+      formik.setFieldValue("image", await resizePhoto(file));
+    } catch (error) {
+      input.value = "";
+      toast.error("This photo could not be opened. Please choose a JPG or PNG photo.");
     }
-    const reader = new FileReader();
-    reader.onload = () => formik.setFieldValue("image", reader.result);
-    reader.readAsDataURL(file);
   };
 
   const { image } = formik.values;
@@ -79,7 +76,7 @@ const Signup = () => {
             )}
             <span>
               <span className="block font-semibold">{image ? "Change photo" : "Choose a photo"}</span>
-              <span className="block text-sm text-ink-soft">Up to {MAX_PHOTO_MB} MB</span>
+              <span className="block text-sm text-ink-soft">JPG or PNG</span>
             </span>
             <input
               type="file"

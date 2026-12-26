@@ -2,7 +2,7 @@ import axios from "axios";
 import { useFormik } from "formik";
 import React from "react";
 import { useDispatch } from "react-redux";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { LoginUser } from "../../features/users/userSlice";
 import { login } from "../../validation";
@@ -11,6 +11,7 @@ import Field from "../common/Field";
 
 const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
   const apiKey = process.env.REACT_APP_API_KEY;
 
@@ -26,12 +27,14 @@ const Login = () => {
         toast.success("You are logged in");
         localStorage.setItem("User", JSON.stringify(data));
         dispatch(LoginUser(data));
-        navigate("/");
+        navigate(location.state?.from || "/");
       } else {
         toast.error(data.error);
       }
     } catch (error) {
-      toast.error("Could not log in. Check your connection and try again.");
+      toast.error(
+        error.response?.data?.error || "Could not log in. Check your connection and try again."
+      );
     }
   };
 

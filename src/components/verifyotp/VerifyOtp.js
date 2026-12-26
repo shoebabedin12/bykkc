@@ -1,6 +1,6 @@
 import axios from "axios";
 import { useFormik } from "formik";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { emailVerify } from "../../validation";
@@ -12,6 +12,31 @@ const VerifyOtp = () => {
   const apiKey = process.env.REACT_APP_API_KEY;
   // read once, because it is removed from storage after a successful check
   const [email] = useState(() => JSON.parse(localStorage.getItem("User Email")));
+
+  const [wait, setWait] = useState(0);
+  const [resending, setResending] = useState(false);
+
+  useEffect(() => {
+    if (wait === 0) return undefined;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
+
+  const resend = async () => {
+    setResending(true);
+    try {
+      const { data } = await axios.post(`${apiKey}/auth/resend-otp`, { email });
+      if (data.success) {
+        toast.success(data.message);
+        setWait(60);
+      } else {
+        toast.error(data.error);
+      }
+    } catch (error) {
+      toast.error("Could not send a new code. Check your connection and try again.");
+    }
+    setResending(false);
+  };
 
   const verify = async ({ randomOtp }) => {
     try {
@@ -25,7 +50,7 @@ const VerifyOtp = () => {
         localStorage.removeItem("User Email");
         navigate("/login");
       } else {
-        toast.error("That code is not correct. Check the email and try again.");
+        toast.error(data.error);
       }
     } catch (error) {
       toast.error("Could not verify the code. Check your connection and try again.");
@@ -59,12 +84,20 @@ const VerifyOtp = () => {
           type="text"
           inputMode="numeric"
           autoComplete="one-time-code"
-          hint="If you can’t find the email, check your spam folder."
+          hint="The code has 6 digits and works for 10 minutes. Check your spam folder if you can’t find it."
         />
         <button type="submit" className="btn-primary w-full" disabled={formik.isSubmitting}>
           {formik.isSubmitting ? "Verifying..." : "Verify account"}
         </button>
       </form>
+      <button
+        type="button"
+        className="btn-outline mt-3 w-full"
+        onClick={resend}
+        disabled={resending || wait > 0}
+      >
+        {wait > 0 ? `Send a new code in ${wait}s` : "Send a new code"}
+      </button>
     </AuthLayout>
   );
 };
