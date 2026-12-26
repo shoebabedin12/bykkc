@@ -51,7 +51,7 @@ const Signup = () => {
   const imageError = formik.touched.image && formik.errors.image;
 
   return (
-    <AuthLayout title="Sign up" description="We will email you a code to verify your account.">
+    <AuthLayout title="Sign up" description="We will email you a code, then check your payment before you can log in.">
       <form onSubmit={formik.handleSubmit} noValidate className="space-y-5">
         <Field formik={formik} name="fullName" label="Full name" type="text" autoComplete="name" />
         <Field formik={formik} name="email" label="Email" type="email" autoComplete="email" />

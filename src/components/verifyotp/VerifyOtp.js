@@ -46,7 +46,7 @@ const VerifyOtp = () => {
       });
 
       if (data.success) {
-        toast.success("Email verified. You can log in now.");
+        toast.success("Email verified. We will email you when your payment is approved.");
         localStorage.removeItem("User Email");
         navigate("/login");
       } else {

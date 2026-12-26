@@ -77,7 +77,7 @@ const Attendance = () => {
           </div>
         ) : students.length === 0 ? (
           <p className="panel p-10 text-center text-ink-soft">
-            No students yet. Students appear here once their email is verified.
+            No students yet. Students appear here once their email is verified and their payment is approved.
           </p>
         ) : (
           <>

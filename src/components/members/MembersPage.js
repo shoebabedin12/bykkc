@@ -8,6 +8,7 @@ import LoadState from "../common/LoadState";
 import PageHeader from "../common/PageHeader";
 import DeleteMember from "./DeleteMember";
 import MemberForm from "./MemberForm";
+import PaymentCell from "./PaymentCell";
 
 const byName = (a, b) => a.fullName.localeCompare(b.fullName);
 
@@ -18,6 +19,7 @@ const MembersPage = ({ kind }) => {
   const [members, setMembers] = useState(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [waitingOnly, setWaitingOnly] = useState(false);
   const [dialog, setDialog] = useState(null); // { type: "form" | "delete", member }
 
   const load = useCallback(async () => {
@@ -36,8 +38,11 @@ const MembersPage = ({ kind }) => {
 
   const closeDialog = () => setDialog(null);
 
-  const handleSaved = (saved) => {
+  const replaceMember = (saved) =>
     setMembers((list) => [...list.filter(({ id }) => id !== saved.id), saved].sort(byName));
+
+  const handleSaved = (saved) => {
+    replaceMember(saved);
     closeDialog();
   };
 
@@ -57,9 +62,18 @@ const MembersPage = ({ kind }) => {
   ];
 
   const query = search.trim().toLowerCase();
-  const visible = (members || []).filter(({ fullName, email }) =>
-    `${fullName} ${email}`.toLowerCase().includes(query)
+  const waiting = showPayment ? (members || []).filter((m) => !m.paymentApproved).length : 0;
+  const filterWaiting = waitingOnly && waiting > 0;
+  const visible = (members || []).filter(
+    ({ fullName, email, paymentID, paymentApproved }) =>
+      `${fullName} ${email} ${paymentID || ""}`.toLowerCase().includes(query) &&
+      !(filterWaiting && paymentApproved)
   );
+
+  // the name of another student with the same payment ID, if any
+  const paymentUsedBy = ({ id, paymentID }) =>
+    paymentID &&
+    members.find((m) => m.id !== id && m.paymentID?.toLowerCase() === paymentID.toLowerCase())?.fullName;
 
   return (
     <div className="flex-1 bg-mat">
@@ -84,15 +98,27 @@ const MembersPage = ({ kind }) => {
             </p>
           ) : (
             <>
-              <div className="border-b border-mat-line p-4">
+              <div className="flex flex-wrap items-center gap-3 border-b border-mat-line p-4">
                 <input
                   type="search"
                   className="input max-w-sm"
-                  placeholder="Search by name or email"
-                  aria-label={`Search ${kind}s by name or email`}
+                  placeholder={showPayment ? "Search name, email or payment ID" : "Search by name or email"}
+                  aria-label={`Search ${kind}s`}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
+                {waiting > 0 && (
+                  <button
+                    type="button"
+                    aria-pressed={filterWaiting}
+                    className={`btn border ${
+                      filterWaiting ? "border-ink bg-ink text-white" : "border-mat-line bg-white hover:border-ink"
+                    }`}
+                    onClick={() => setWaitingOnly(!filterWaiting)}
+                  >
+                    Waiting for approval ({waiting})
+                  </button>
+                )}
               </div>
               <div className="relative overflow-x-auto">
                 <table className="w-full">
@@ -131,7 +157,15 @@ const MembersPage = ({ kind }) => {
                         <td className="td">{member.belt || "–"}</td>
                         <td className="td">{formatDate(member.admissionDate)}</td>
                         <td className="td">{formatDate(member.dob)}</td>
-                        {showPayment && <td className="td">{member.paymentID || "–"}</td>}
+                        {showPayment && (
+                          <td className="td">
+                            <PaymentCell
+                              student={member}
+                              usedBy={paymentUsedBy(member)}
+                              onSaved={replaceMember}
+                            />
+                          </td>
+                        )}
                         {isAdmin && (
                           <td className="td">
                             <div className="flex justify-end gap-2">
