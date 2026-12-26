@@ -11,6 +11,15 @@
     font-stretch: 112%;
     text-wrap: balance;
   }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
   :focus-visible {
     @apply outline outline-2 outline-offset-2 outline-brand;
   }
@@ -18,7 +27,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 text-base font-semibold transition enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply btn bg-brand text-white enabled:hover:bg-brand-dark;

@@ -3,11 +3,12 @@ import { HiOutlinePencil, HiOutlineTrash } from "react-icons/hi";
 import { useSelector } from "react-redux";
 import api, { errorMessage } from "../../helpers/api";
 import { formatDate } from "../../helpers/date";
-import Avatar from "../common/Avatar";
+import useMediaQuery from "../../helpers/useMediaQuery";
 import LoadState from "../common/LoadState";
 import PageHeader from "../common/PageHeader";
 import DeleteMember from "./DeleteMember";
 import MemberForm from "./MemberForm";
+import { MembersCards, MembersTable } from "./MembersList";
 import PaymentCell from "./PaymentCell";
 
 const byName = (a, b) => a.fullName.localeCompare(b.fullName);
@@ -20,6 +21,8 @@ const MembersPage = ({ kind }) => {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [waitingOnly, setWaitingOnly] = useState(false);
+  const [sort, setSort] = useState({ label: "Name", descending: false });
+  const isWide = useMediaQuery("(min-width: 1024px)");
   const [dialog, setDialog] = useState(null); // { type: "form" | "delete", member }
 
   const load = useCallback(async () => {
@@ -52,28 +55,75 @@ const MembersPage = ({ kind }) => {
   };
 
   const showPayment = isAdmin && kind === "student";
-  const columns = [
-    kind === "student" ? "Student" : "Teacher",
-    "Gender",
-    "Belt",
-    kind === "teacher" ? "Joining date" : "Admission date",
-    "Date of birth",
-    ...(showPayment ? ["bKash payment ID"] : []),
-  ];
-
-  const query = search.trim().toLowerCase();
-  const waiting = showPayment ? (members || []).filter((m) => !m.paymentApproved).length : 0;
-  const filterWaiting = waitingOnly && waiting > 0;
-  const visible = (members || []).filter(
-    ({ fullName, email, paymentID, paymentApproved }) =>
-      `${fullName} ${email} ${paymentID || ""}`.toLowerCase().includes(query) &&
-      !(filterWaiting && paymentApproved)
-  );
-
   // the name of another student with the same payment ID, if any
   const paymentUsedBy = ({ id, paymentID }) =>
     paymentID &&
     members.find((m) => m.id !== id && m.paymentID?.toLowerCase() === paymentID.toLowerCase())?.fullName;
+
+  // value is what the column sorts by, render is what it shows
+  const columns = [
+    { label: "Gender", value: (m) => m.gender, render: (m) => <span className="capitalize">{m.gender || "–"}</span> },
+    { label: "Belt", value: (m) => m.belt, render: (m) => m.belt || "–" },
+    {
+      label: kind === "teacher" ? "Joining date" : "Admission date",
+      value: (m) => m.admissionDate,
+      render: (m) => formatDate(m.admissionDate),
+    },
+    { label: "Date of birth", value: (m) => m.dob, render: (m) => formatDate(m.dob) },
+    ...(showPayment
+      ? [
+          {
+            label: "bKash payment ID",
+            value: (m) => m.paymentID,
+            render: (m) => <PaymentCell student={m} usedBy={paymentUsedBy(m)} onSaved={replaceMember} />,
+          },
+        ]
+      : []),
+  ];
+
+  const handleSort = (label) =>
+    setSort((old) => ({ label, descending: old.label === label && !old.descending }));
+
+  const sortValue = columns.find(({ label }) => label === sort.label)?.value || ((m) => m.fullName);
+  const compare = (a, b) => {
+    const [x, y] = [sortValue(a), sortValue(b)];
+    if (!x || !y) return x ? -1 : y ? 1 : byName(a, b); // empty values stay at the end
+    return x.localeCompare(y, undefined, { numeric: true }) * (sort.descending ? -1 : 1) || byName(a, b);
+  };
+
+  const query = search.trim().toLowerCase();
+  const waiting = showPayment ? (members || []).filter((m) => !m.paymentApproved).length : 0;
+  const filterWaiting = waitingOnly && waiting > 0;
+  const visible = (members || [])
+    .filter(
+      ({ fullName, email, paymentID, paymentApproved }) =>
+        `${fullName} ${email} ${paymentID || ""}`.toLowerCase().includes(query) &&
+        !(filterWaiting && paymentApproved)
+    )
+    .sort(compare);
+
+  const renderActions = isAdmin
+    ? (member) => (
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            className="btn-outline p-2"
+            aria-label={`Edit ${member.fullName}`}
+            onClick={() => setDialog({ type: "form", member })}
+          >
+            <HiOutlinePencil className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            className="btn-outline p-2"
+            aria-label={`Delete ${member.fullName}`}
+            onClick={() => setDialog({ type: "delete", member })}
+          >
+            <HiOutlineTrash className="h-5 w-5" />
+          </button>
+        </div>
+      )
+    : undefined;
 
   return (
     <div className="flex-1 bg-mat">
@@ -120,79 +170,11 @@ const MembersPage = ({ kind }) => {
                   </button>
                 )}
               </div>
-              <div className="relative overflow-x-auto">
-                <table className="w-full">
-                  <thead className="border-b border-mat-line">
-                    <tr>
-                      {columns.map((column) => (
-                        <th key={column} scope="col" className="th">
-                          {column}
-                        </th>
-                      ))}
-                      {isAdmin && (
-                        <th scope="col" className="th">
-                          <span className="sr-only">Actions</span>
-                        </th>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-mat-line tabular-nums">
-                    {visible.map((member) => (
-                      <tr key={member.id}>
-                        <td className="td">
-                          <div className="flex items-center gap-3">
-                            <Avatar name={member.fullName} />
-                            <div>
-                              <p className="font-semibold">{member.fullName}</p>
-                              <p className="text-sm text-ink-soft">
-                                {member.email}
-                                {!member.emailVerified && (
-                                  <span className="ml-2 font-medium text-[#8a5a00]">Email not verified</span>
-                                )}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="td capitalize">{member.gender || "–"}</td>
-                        <td className="td">{member.belt || "–"}</td>
-                        <td className="td">{formatDate(member.admissionDate)}</td>
-                        <td className="td">{formatDate(member.dob)}</td>
-                        {showPayment && (
-                          <td className="td">
-                            <PaymentCell
-                              student={member}
-                              usedBy={paymentUsedBy(member)}
-                              onSaved={replaceMember}
-                            />
-                          </td>
-                        )}
-                        {isAdmin && (
-                          <td className="td">
-                            <div className="flex justify-end gap-2">
-                              <button
-                                type="button"
-                                className="btn-outline p-2"
-                                aria-label={`Edit ${member.fullName}`}
-                                onClick={() => setDialog({ type: "form", member })}
-                              >
-                                <HiOutlinePencil className="h-5 w-5" />
-                              </button>
-                              <button
-                                type="button"
-                                className="btn-outline p-2"
-                                aria-label={`Delete ${member.fullName}`}
-                                onClick={() => setDialog({ type: "delete", member })}
-                              >
-                                <HiOutlineTrash className="h-5 w-5" />
-                              </button>
-                            </div>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              {isWide ? (
+                <MembersTable columns={columns} members={visible} sort={sort} onSort={handleSort} renderActions={renderActions} />
+              ) : (
+                <MembersCards columns={columns} members={visible} renderActions={renderActions} />
+              )}
               {visible.length === 0 && (
                 <p className="p-8 text-center text-ink-soft">
                   No {kind}s match “{search.trim()}”.

@@ -7,14 +7,16 @@ import api, { errorMessage } from "../helpers/api";
 import { today } from "../helpers/date";
 
 const options = [
-  { status: "present", label: "Present", active: "border-[#17703a] bg-[#17703a] text-white" },
-  { status: "absent", label: "Absent", active: "border-brand bg-brand text-white" },
+  { status: "present", label: "Present", active: "border-[#17703a] bg-[#17703a] text-white", bar: "bg-[#17703a]" },
+  { status: "absent", label: "Absent", active: "border-brand bg-brand text-white", bar: "bg-brand" },
 ];
 
 const Attendance = () => {
   const [date, setDate] = useState(today);
   const [students, setStudents] = useState(null);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [markingRest, setMarkingRest] = useState(false);
   const [saving, setSaving] = useState([]); // ids with a save in progress
   const latestDate = useRef(date);
 
@@ -50,6 +52,34 @@ const Attendance = () => {
     setSaving((ids) => ids.filter((id) => id !== student.id));
   };
 
+  const markRestPresent = async () => {
+    const rest = students.filter((s) => s.status === null);
+    setMarkingRest(true);
+    const saved = [];
+    let failure = null;
+    // one after another, so a long list does not flood the server
+    for (const student of rest) {
+      try {
+        await api.put("/attendance", { studentId: student.id, date, status: "present" });
+        saved.push(student.id);
+      } catch (err) {
+        failure = err;
+        break;
+      }
+    }
+    if (latestDate.current === date) {
+      setStudents((list) => list && list.map((s) => (saved.includes(s.id) ? { ...s, status: "present" } : s)));
+    }
+    if (failure) {
+      toast.error(`Marked ${saved.length} of ${rest.length}. ${errorMessage(failure)}`);
+    } else {
+      toast.success(`${saved.length} marked present`);
+    }
+    setMarkingRest(false);
+  };
+
+  const query = search.trim().toLowerCase();
+  const visible = (students || []).filter(({ fullName }) => fullName.toLowerCase().includes(query));
   const count = (status) => students.filter((s) => s.status === status).length;
 
   return (
@@ -81,7 +111,7 @@ const Attendance = () => {
           </p>
         ) : (
           <>
-            <dl className="panel mb-6 grid grid-cols-2 sm:grid-cols-4">
+            <dl className="panel mb-4 grid grid-cols-2 sm:grid-cols-4">
               {[
                 ["Students", students.length],
                 ["Present", count("present")],
@@ -95,8 +125,48 @@ const Attendance = () => {
               ))}
             </dl>
 
-            <ul className="panel divide-y divide-mat-line">
-              {students.map((student) => (
+            <div
+              role="img"
+              aria-label={`${count("present")} present, ${count("absent")} absent, ${count(null)} not marked`}
+              className="mb-6 flex h-2.5 overflow-hidden rounded-full bg-[#cfd0d4]"
+            >
+              {options.map(({ status, bar }) => (
+                <span
+                  key={status}
+                  className={`transition-[width] duration-500 ease-out ${bar}`}
+                  style={{ width: `${(count(status) / students.length) * 100}%` }}
+                />
+              ))}
+            </div>
+
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <input
+                type="search"
+                className="input max-w-sm"
+                placeholder="Search by name"
+                aria-label="Search students"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <button
+                type="button"
+                className="btn-outline"
+                disabled={markingRest || saving.length > 0 || count(null) === 0}
+                onClick={markRestPresent}
+              >
+                {markingRest
+                  ? "Marking..."
+                  : count(null) === 0
+                  ? "Everyone is marked"
+                  : `Mark remaining ${count(null)} present`}
+              </button>
+            </div>
+
+            {visible.length === 0 && (
+              <p className="panel p-8 text-center text-ink-soft">No students match “{search.trim()}”.</p>
+            )}
+            <ul className={visible.length > 0 ? "panel divide-y divide-mat-line" : "hidden"}>
+              {visible.map((student) => (
                 <li
                   key={student.id}
                   className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -111,7 +181,7 @@ const Attendance = () => {
                         key={status}
                         type="button"
                         aria-pressed={student.status === status}
-                        disabled={saving.includes(student.id)}
+                        disabled={markingRest || saving.includes(student.id)}
                         className={`btn border px-4 py-2 ${
                           student.status === status ? active : "border-mat-line bg-white hover:border-ink"
                         }`}

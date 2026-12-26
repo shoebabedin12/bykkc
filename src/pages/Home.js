@@ -6,6 +6,7 @@ import Classes from "../components/home/Classes";
 import Contact from "../components/home/Contact";
 import Hero from "../components/home/Hero";
 import Instructor from "../components/home/Instructor";
+import JoinSteps from "../components/home/JoinSteps";
 
 const Home = () => (
   <>
@@ -17,6 +18,7 @@ const Home = () => (
     <Classes />
     <Branches />
     <Instructor />
+    <JoinSteps />
     <Contact />
   </>
 );

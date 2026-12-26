@@ -1,43 +1,26 @@
 import React from "react";
+import ClassWeek from "../components/common/ClassWeek";
 import PageHeader from "../components/common/PageHeader";
-
-const classes = [
-  {
-    title: "Beginner's Class",
-    days: "Every Monday and Wednesday",
-    time: "6:00 PM - 7:00 PM",
-    description:
-      "Suitable for beginners with no prior experience. Learn the basics of karate and foundational techniques.",
-  },
-  {
-    title: "Intermediate Class",
-    days: "Every Tuesday and Thursday",
-    time: "7:00 PM - 8:00 PM",
-    description:
-      "For students who have completed the beginner's class or have previous karate experience. Build upon your skills and learn more advanced techniques.",
-  },
-  {
-    title: "Advanced Class",
-    days: "Every Saturday",
-    time: "10:00 AM - 12:00 PM",
-    description:
-      "An intensive class for experienced karate practitioners. Focus on refining techniques, sparring, and advanced kata.",
-  },
-];
+import classes from "../data/classes";
+import { dayNames, formatTime } from "../helpers/schedule";
 
 const Class = () => (
   <div className="container flex-1 py-10 md:py-16">
-    <PageHeader title="Karate classes" description="Pick the class that matches your experience." />
+    <PageHeader title="Karate classes" description="Pick a day to see what’s on, or compare the classes below." />
+    <ClassWeek />
+    <h2 className="mb-4 mt-14 text-2xl font-bold">All classes</h2>
     <ul className="border-t border-mat-line">
-      {classes.map(({ title, days, time, description }) => (
+      {classes.map(({ title, days, start, end, description }) => (
         <li
           key={title}
           className="grid gap-3 border-b border-mat-line py-8 md:grid-cols-[2fr_3fr] md:gap-10"
         >
           <div>
-            <h2 className="text-2xl font-bold">{title}</h2>
-            <p className="mt-2 font-medium">{days}</p>
-            <p className="font-medium text-brand">{time}</p>
+            <h3 className="text-2xl font-bold">{title}</h3>
+            <p className="mt-2 font-medium">Every {days.map((day) => dayNames[day]).join(" and ")}</p>
+            <p className="font-medium text-brand">
+              {formatTime(start)} – {formatTime(end)}
+            </p>
           </div>
           <p className="max-w-prose text-lg leading-relaxed text-ink-soft">{description}</p>
         </li>

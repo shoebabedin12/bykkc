@@ -13,7 +13,7 @@ const Layout = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <ToastContainer />
+      <ToastContainer position="bottom-right" />
       <Navbar />
       <main className="flex flex-1 flex-col">
         <Outlet />

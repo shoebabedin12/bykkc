@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import { useDispatch, useSelector } from "react-redux";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { LoginUser } from "../../features/users/userSlice";
 import Avatar from "../common/Avatar";
 import Logo from "../common/Logo";
@@ -18,11 +18,23 @@ const links = [
 const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const user = useSelector((state) => state.login.userLogin)?.user;
 
   const visibleLinks = links.filter(({ roles }) => !roles || roles.includes(user?.role));
   const closeMenu = () => setMenu(false);
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  // white text on the home page photo, solid white bar everywhere else
+  const clear = pathname === "/" && !scrolled && !menu;
 
   const handleLogout = () => {
     localStorage.removeItem("User");
@@ -32,7 +44,11 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b border-mat-line bg-white">
+    <header
+      className={`sticky top-0 z-20 border-b transition-colors duration-300 ${
+        clear ? "border-transparent bg-black/30 text-white" : "border-mat-line bg-white text-ink"
+      }`}
+    >
       <div className="container flex h-16 items-center justify-between gap-6">
         <Logo onClick={closeMenu} />
 
@@ -44,7 +60,9 @@ const Navbar = () => {
                   to={to}
                   className={({ isActive }) =>
                     `flex h-full items-center border-b-[3px] pt-[3px] font-medium transition-colors ${
-                      isActive ? "border-brand text-ink" : "border-transparent text-ink-soft hover:text-ink"
+                      isActive
+                        ? "border-brand"
+                        : `border-transparent ${clear ? "text-[#dcdde0] hover:text-white" : "text-ink-soft hover:text-ink"}`
                     }`
                   }
                 >
@@ -58,7 +76,7 @@ const Navbar = () => {
         <div className="hidden items-center gap-3 lg:flex">
           {user ? (
             <>
-              <Link to="/profile" className="flex items-center gap-2.5 font-medium hover:text-brand">
+              <Link to="/profile" className="flex items-center gap-2.5 font-medium underline-offset-4 hover:underline">
                 <Avatar name={user.fullName} src={user.image} className="h-9 w-9 text-sm" />
                 <span className="max-w-[12rem] truncate">{user.fullName}</span>
               </Link>
@@ -68,7 +86,7 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <Link to="/login" className="px-3 py-2 font-semibold hover:text-brand">
+              <Link to="/login" className="px-3 py-2 font-semibold underline-offset-4 hover:underline">
                 Log in
               </Link>
               <Link to="/signup" className="btn-primary px-4 py-2">
@@ -94,7 +112,7 @@ const Navbar = () => {
         <nav
           id="mobile-menu"
           aria-label="Main"
-          className="absolute left-0 top-full h-[calc(100vh-4rem)] w-full overflow-y-auto bg-white lg:hidden"
+          className="absolute left-0 top-full animate-appear h-[calc(100vh-4rem)] w-full overflow-y-auto bg-white lg:hidden"
         >
           <div className="container flex flex-col py-4">
             {visibleLinks.map(({ to, label }) => (

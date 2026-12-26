@@ -10,9 +10,15 @@ const LoadState = ({ error, onRetry }) =>
       </button>
     </div>
   ) : (
-    <p className="p-10 text-center text-ink-soft" role="status">
-      Loading...
-    </p>
+    <div role="status" className="divide-y divide-mat-line">
+      <span className="sr-only">Loading...</span>
+      {[40, 56, 48].map((width) => (
+        <div key={width} aria-hidden="true" className="flex animate-pulse items-center gap-4 p-4">
+          <span className="h-10 w-10 rounded-full bg-mat-line" />
+          <span className="h-4 rounded bg-mat-line" style={{ width: `${width}%` }} />
+        </div>
+      ))}
+    </div>
   );
 
 export default LoadState;
